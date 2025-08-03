@@ -2,39 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Random Arrow Picker</title>
+  <title>Cute Arrow Picker</title>
   <style>
     body {
-      background: #fffafc;
-      font-family: 'Comic Sans MS', cursive;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
+      background: #fff0f5;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      text-align: center;
+      padding-top: 50px;
       overflow: hidden;
     }
 
     h1 {
       color: #ff69b4;
+      font-size: 2.5em;
     }
 
     .arrow-display {
       font-size: 120px;
-      margin: 30px;
+      margin: 30px 0;
       transition: transform 0.2s;
     }
 
     .button {
-      padding: 14px 30px;
       background-color: #ffb6c1;
       border: none;
-      border-radius: 12px;
+      padding: 15px 35px;
       font-size: 22px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
       cursor: pointer;
-      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2);
-      transition: background 0.3s;
+      transition: background-color 0.3s ease;
     }
 
     .button:hover {
@@ -43,72 +40,113 @@
 
     .confetti {
       position: absolute;
-      width: 10px;
-      height: 10px;
-      background-color: #ff69b4;
-      animation: pop 1s ease-out forwards;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      animation: explode 1.5s ease-out forwards;
+      z-index: 999;
     }
 
-    @keyframes pop {
+    @keyframes explode {
       0% {
-        transform: translateY(0) scale(1);
+        transform: translate(0, 0) scale(1);
         opacity: 1;
       }
       100% {
-        transform: translateY(-200px) scale(0.5);
+        transform: translate(var(--x), var(--y)) scale(0.8);
         opacity: 0;
       }
+    }
+
+    .counter {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #555;
     }
   </style>
 </head>
 <body>
 
-  <h1>🎯 PLEASE CLICK THE BUTTON</h1>
+  <h1>🎯 Random Arrow Picker</h1>
   <div id="arrow" class="arrow-display">⬅️</div>
-  <button class="button" onclick="startPick()">Pick Arrow</button>
+  <button class="button" onclick="startPicker()">Pick Arrow</button>
+
+  <div class="counter">
+    ⬅️ Left picked: <span id="leftCount">0</span> &nbsp; | &nbsp;
+    ➡️ Right picked: <span id="rightCount">0</span>
+  </div>
+
+  <!-- Sound Effect -->
+  <audio id="ding" src="https://www.soundjay.com/button/sounds/button-3.mp3" preload="auto"></audio>
 
   <script>
     const arrowEl = document.getElementById('arrow');
-    const arrows = ['⬅️', '➡️'];
-    let flashing = false;
+    const leftCountEl = document.getElementById('leftCount');
+    const rightCountEl = document.getElementById('rightCount');
+    const sound = document.getElementById('ding');
 
-    function startPick() {
-      if (flashing) return; // prevent double-clicking
-      flashing = true;
-      let flashes = 0;
-      const flashInterval = setInterval(() => {
+    const arrows = ['⬅️', '➡️'];
+    let isRunning = false;
+    let leftCount = 0;
+    let rightCount = 0;
+
+    function startPicker() {
+      if (isRunning) return;
+      isRunning = true;
+
+      const flashInterval = 100; // milliseconds
+      const totalTime = 4000; // 4 seconds
+      let elapsed = 0;
+
+      const interval = setInterval(() => {
         arrowEl.textContent = arrows[Math.floor(Math.random() * 2)];
-        flashes++;
-        if (flashes >= 20) {
-          clearInterval(flashInterval);
-          finalPick();
+        elapsed += flashInterval;
+        if (elapsed >= totalTime) {
+          clearInterval(interval);
+          showFinalArrow();
         }
-      }, 100);
+      }, flashInterval);
     }
 
-    function finalPick() {
+    function showFinalArrow() {
       const final = arrows[Math.floor(Math.random() * 2)];
       arrowEl.textContent = final;
-      flashConfetti();
-      flashing = false;
+      sound.play(); // play sound
+      if (final === '⬅️') {
+        leftCount++;
+        leftCountEl.textContent = leftCount;
+      } else {
+        rightCount++;
+        rightCountEl.textContent = rightCount;
+      }
+      setTimeout(() => {
+        explodeConfetti();
+        isRunning = false;
+      }, 200);
     }
 
-    function flashConfetti() {
-      for (let i = 0; i < 30; i++) {
+    function explodeConfetti() {
+      const colors = ['#ff69b4', '#ff1493', '#ffd700', '#87cefa', '#98fb98', '#ff6347'];
+      const amount = 100;
+
+      for (let i = 0; i < amount; i++) {
         const confetti = document.createElement('div');
         confetti.classList.add('confetti');
-        confetti.style.left = `${Math.random() * window.innerWidth}px`;
-        confetti.style.top = `${window.innerHeight}px`;
-        confetti.style.backgroundColor = getRandomColor();
-        confetti.style.animationDuration = `${0.8 + Math.random()}s`;
-        document.body.appendChild(confetti);
-        setTimeout(() => confetti.remove(), 1200);
-      }
-    }
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.left = window.innerWidth / 2 + 'px';
+        confetti.style.top = arrowEl.offsetTop + 'px';
 
-    function getRandomColor() {
-      const colors = ['#ff69b4', '#ffd700', '#87ceeb', '#ffa07a', '#98fb98'];
-      return colors[Math.floor(Math.random() * colors.length)];
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = Math.random() * 400 + 100;
+        const x = Math.cos(angle) * distance + 'px';
+        const y = Math.sin(angle) * distance + 'px';
+
+        confetti.style.setProperty('--x', x);
+        confetti.style.setProperty('--y', y);
+
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 1500);
+      }
     }
   </script>
 
