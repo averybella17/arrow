@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Random Arrow Picker</title>
+  <style>
+    body {
+      background: #fffafc;
+      font-family: 'Comic Sans MS', cursive;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #ff69b4;
+    }
+
+    .arrow-display {
+      font-size: 120px;
+      margin: 30px;
+      transition: transform 0.2s;
+    }
+
+    .button {
+      padding: 14px 30px;
+      background-color: #ffb6c1;
+      border: none;
+      border-radius: 12px;
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2);
+      transition: background 0.3s;
+    }
+
+    .button:hover {
+      background-color: #ffa6b7;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #ff69b4;
+      animation: pop 1s ease-out forwards;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-200px) scale(0.5);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎯 PLEASE CLICK THE BUTTON</h1>
+  <div id="arrow" class="arrow-display">⬅️</div>
+  <button class="button" onclick="startPick()">Pick Arrow</button>
+
+  <script>
+    const arrowEl = document.getElementById('arrow');
+    const arrows = ['⬅️', '➡️'];
+    let flashing = false;
+
+    function startPick() {
+      if (flashing) return; // prevent double-clicking
+      flashing = true;
+      let flashes = 0;
+      const flashInterval = setInterval(() => {
+        arrowEl.textContent = arrows[Math.floor(Math.random() * 2)];
+        flashes++;
+        if (flashes >= 20) {
+          clearInterval(flashInterval);
+          finalPick();
+        }
+      }, 100);
+    }
+
+    function finalPick() {
+      const final = arrows[Math.floor(Math.random() * 2)];
+      arrowEl.textContent = final;
+      flashConfetti();
+      flashing = false;
+    }
+
+    function flashConfetti() {
+      for (let i = 0; i < 30; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = `${Math.random() * window.innerWidth}px`;
+        confetti.style.top = `${window.innerHeight}px`;
+        confetti.style.backgroundColor = getRandomColor();
+        confetti.style.animationDuration = `${0.8 + Math.random()}s`;
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 1200);
+      }
+    }
+
+    function getRandomColor() {
+      const colors = ['#ff69b4', '#ffd700', '#87ceeb', '#ffa07a', '#98fb98'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+  </script>
+
+</body>
+</html>
